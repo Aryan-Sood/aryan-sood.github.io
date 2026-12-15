@@ -10,7 +10,7 @@
 <p>To show flights, the app sends our server the rectangle of the map you're looking at (its latitude/longitude bounds) and any flight number or airport you search for. This tells us which flights to return. It is not linked to you, and when the map is centred on your location the area reflects roughly where you are.</p>
 
 <h2>Your install ID</h2>
-<p>The first time you use ratings, the app creates a random ID and keeps it on your phone. It isn't linked to your name, phone number or advertising ID. We use it so each device can rate a flight once and delete its own ratings. Deleting the app deletes the ID from your phone.</p>
+<p>The first time you open the app, it creates a random ID and keeps it on your phone. It isn't linked to your name, phone number or advertising ID. We use it so each device can rate a flight once and delete its own ratings, and to count app use in our analytics (PostHog) per install rather than per event. Deleting the app deletes the ID from your phone.</p>
 
 <h2>Ratings and comments</h2>
 <p>You can rate any flight (stars, optional tags and an optional comment). Ratings and comments are <strong>public</strong>: anyone using FlightPath can see them, without any name. Each comment is shown with a scrambled author code made from your install ID, so others can hide your comments without learning the ID itself. We store your rating with your install ID and the time. You can delete your rating in the app at any time; it can't be edited. Please don't include personal information; our filter masks phone numbers, email addresses and links. See our <a href="rules.html">community rules</a>.</p>
@@ -23,7 +23,7 @@
 <p>Like most online services, our server and hosting provider record technical request logs, which include your IP address, the requested address and the time. We use these only to run, secure and debug the service, and they are kept for a limited period.</p>
 
 <h2>Analytics</h2>
-<p>We use PostHog to understand how the app is used (for example which screens are opened and when a flight is selected or searched), together with device and app information such as model, operating system and app version. We do not record your screen. This helps us fix problems and improve FlightPath. PostHog processes this data in the United States on our behalf.</p>
+<p>We use PostHog to understand how the app is used (for example which screens are opened and when a flight is selected or searched), together with device and app information such as model, operating system, app version, language and your display settings (units, clock, theme). These events are linked to your install ID, not to your name or contact details. We do not record your screen. This helps us fix problems and improve FlightPath. PostHog processes this data in the United States on our behalf.</p>
 
 <h2>Advertising</h2>
 <p>FlightPath is free and shows ads from Google AdMob. Google may collect information such as your device's advertising identifier, IP address and interactions with ads to show, measure and limit ads, and to prevent fraud.</p>
