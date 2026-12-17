@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["BG9P26L6Q6.app.flightpath.mobile"],
+        "components": [
+          { "/": "/f/*", "comment": "Share links that open a flight" },
+          { "/": "/f" }
+        ]
+      }
+    ]
+  }
+}
