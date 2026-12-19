@@ -1,29 +1,35 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.png"><title>FlightPath – Privacy policy</title></head><body><main>
 <a class="brand" href="index.html"><img src="icon.png" alt="">FlightPath</a>
 <h1>Privacy policy</h1>
-<p>Effective 14 December 2026. This policy explains what information the FlightPath app ("FlightPath", "we") uses and why. FlightPath has no accounts and we don't ask for your name, email or phone number. This page is our only privacy policy; earlier copies elsewhere are no longer used.</p>
+<p>Effective 19 December 2026. This policy explains what information the FlightPath app ("FlightPath", "we") uses and why. FlightPath has no accounts and we don't ask for your name, email or phone number. This page is our only privacy policy; earlier copies elsewhere are no longer used.</p>
 
 <h2>Location</h2>
-<p>If you allow it, FlightPath uses your device's location to centre the map on you and to show the flights above you. On Android the app only asks for approximate location. Your location stays on your device: we do not send it to our servers or store it. Location is optional; the app works without it.</p>
+<p>If you allow it, FlightPath uses your device's location to centre the map on you and to show the flights above you. On Android the app only asks for approximate location. Location is optional; the app works without it.</p>
+<p>Your precise location stays on your device. Some features send our server a rounded position so it can pick the flights near you: the "near you" counts and cards (rounded to about 11 km), the area around you for Above me, Point at the sky and the Above you widget (an area rounded to about 11 km for the app, about 1 km for the widget), and, only if you turn on <em>Rare plane near you</em> alerts, a position rounded to about 5 km that we store to send those alerts (see Flight alerts). We don't keep a history of where you've been.</p>
 
 <h2>Map area and searches</h2>
-<p>To show flights, the app sends our server the rectangle of the map you're looking at (its latitude/longitude bounds) and any flight number or airport you search for. This tells us which flights to return. It is not linked to you, and when the map is centred on your location the area reflects roughly where you are.</p>
+<p>To show flights, the app sends our server the rectangle of the map you're looking at (its latitude/longitude bounds) and any flight number or airport you search for. This tells us which flights to return. Like every request from the app, it carries your install ID (see below), which we use to count usage per device; it is not linked to your name or contact details. When the map is centred on your location the area reflects roughly where you are.</p>
 
 <h2>Your install ID</h2>
-<p>The first time you open the app, it creates a random ID and keeps it on your phone. It isn't linked to your name, phone number or advertising ID. We use it so each device can rate a flight once and delete its own ratings, and to count app use in our analytics (PostHog) per install rather than per event. Deleting the app deletes the ID from your phone.</p>
+<p>The first time you open the app, it creates a random ID and keeps it on your phone. It isn't linked to your name, phone number or advertising ID. We use it so each device can rate a flight once and delete its own ratings, and to count app use in our analytics (PostHog) per install rather than per event. Each request the app makes to our server carries it, so we can attribute usage of our flight data provider per device. On Android, deleting the app deletes the ID, unless Android restores the app's backup when you reinstall it. On iPhone it is also kept in the phone's Keychain so that reinstalling the app keeps your ratings; it isn't synced to iCloud.</p>
+
+<h2>Camera</h2>
+<p>Point at the sky can show your camera behind the plane labels if you allow it. The picture is only shown on your screen: it isn't recorded, saved or sent anywhere. You can turn the camera off in that screen.</p>
 
 <h2>Ratings and comments</h2>
 <p>You can rate any flight (stars, optional tags and an optional comment). Ratings and comments are <strong>public</strong>: anyone using FlightPath can see them, without any name. Each comment is shown with a scrambled author code made from your install ID, so others can hide your comments without learning the ID itself. We store your rating with your install ID and the time. You can delete your rating in the app at any time; it can't be edited. Please don't include personal information; our filter masks phone numbers, email addresses and links. See our <a href="rules.html">community rules</a>.</p>
 <p>If you report a comment, we store the reason, your install ID and the time, so each person can report a comment once. A comment reported by three people is hidden until we review it.</p>
 
 <h2>Flight alerts</h2>
-<p>If you track a flight, the app sends our server your device's push notification token (from Apple or Google, via Firebase Cloud Messaging), the flight you track, which alerts you chose and your 12/24-hour setting. On iPhone, the lock-screen countdown also sends a Live Activity token. We use these only to send your alerts. We delete them when you stop tracking, and automatically about three days after the flight's last update. When the app starts it tells our server which flights you still track, so alerts you stopped are removed.</p>
+<p>If you track a flight, the app sends our server your device's push notification token (from Apple or Google, via Firebase Cloud Messaging), the flight you track, which alerts you chose and your 12/24-hour setting. On iPhone, the lock-screen countdown also sends a Live Activity token. We use these only to send your alerts. We delete them when you stop tracking, and automatically about three days after the flight's last update. When the app starts it tells our server which flights you still track, so alerts you stopped are removed. Your alert settings (quiet hours, delay threshold, sounds, your time-zone offset and the app's language) are sent with them so alerts arrive in the right language and at the right time.</p>
+<p><strong>Rare plane near you</strong> (off unless you turn it on) sends your push token, a position rounded to about 5 km, the radius and kinds of alerts you chose. We keep it while it's on and delete it when you turn it off, or after 30 days without opening the app.</p>
+<p><strong>Daily reminders</strong> (streak, Hangar season, Plane of the day; only if your phone allows notifications) send your push token, the hour you chose, your time-zone offset, when you last opened the app, and your streak and season counts, so we send at most one reminder a day at the right time. We delete them when you turn them off or after 30 days without opening the app.</p>
 
 <h2>Server logs</h2>
 <p>Like most online services, our server and hosting provider record technical request logs, which include your IP address, the requested address and the time. We use these only to run, secure and debug the service, and they are kept for a limited period.</p>
 
 <h2>Analytics</h2>
-<p>We use PostHog to understand how the app is used (for example which screens are opened and when a flight is selected or searched), together with device and app information such as model, operating system, app version, language and your display settings (units, clock, theme). These events are linked to your install ID, not to your name or contact details. We do not record your screen. This helps us fix problems and improve FlightPath. PostHog processes this data in the United States on our behalf.</p>
+<p>We use PostHog to understand how the app is used (for example which screens are opened and when a flight is selected or searched), together with device and app information such as model, operating system, app version, language and your display settings (units, clock, theme). These events are linked to your install ID, not to your name or contact details. We do not record your screen. This helps us fix problems and improve FlightPath. If the app crashes or hits an error, it sends PostHog a technical error report (the error and where in the app it happened) linked to the same install ID, so we can fix it. PostHog processes this data in the United States on our behalf.</p>
 
 <h2>Advertising</h2>
 <p>FlightPath is free and shows ads from Google AdMob. Google may collect information such as your device's advertising identifier, IP address and interactions with ads to show, measure and limit ads, and to prevent fraud.</p>
@@ -52,6 +58,7 @@
 <h2>How long we keep data</h2>
 <ul>
 <li>Flight alert tokens and tracked flights: until you stop tracking, or about three days after the flight.</li>
+<li>Rare plane near you and daily reminders: while they're on; deleted when you turn them off or after 30 days without opening the app.</li>
 <li>Ratings and comments: until you delete them, or we remove them under our community rules.</li>
 <li>Reports: as long as the reported rating exists.</li>
 <li>Server logs: a limited period set by our hosting provider.</li>

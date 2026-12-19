@@ -1,6 +1,24 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.png"><title>FlightPath - Flight tracker</title><meta name="description" content="Track live flights on a map. Times, gates, delays and aircraft details for flights across the sky."></head><body><main>
 <a class="brand" href="index.html"><img src="icon.png" alt="">FlightPath</a>
-<h1>Every flight, live from gate to gate</h1>
-<p>FlightPath shows the planes in the sky right now on a live map. Tap any aircraft to see where it's headed, how high it's flying and when it lands, or search by flight number or airport.</p>
-<div class="btns"><a class="btn" href="https://apps.apple.com/app/id6797077190">Download on the App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=app.flightpath.mobile">Get it on Google Play</a></div>
-<footer><a href="index.html">FlightPath</a><a href="privacy.html">Privacy policy</a><a href="rules.html">Community rules</a><a href="support.html">Support</a></footer></main></body></html>
+<h1 data-t="h">Every flight, live from gate to gate</h1>
+<p data-t="p">FlightPath shows the planes in the sky right now on a live map. Tap any aircraft to see where it's headed, how high it's flying and when it lands, or search by flight number or airport.</p>
+<div class="btns"><a class="btn" href="https://apps.apple.com/app/id6797077190" data-t="ios">Download on the App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=app.flightpath.mobile" data-t="play">Get it on Google Play</a></div>
+<footer><a href="index.html">FlightPath</a><a href="privacy.html" data-t="privacy">Privacy policy</a><a href="rules.html" data-t="rules">Community rules</a><a href="support.html" data-t="support">Support</a></footer></main>
+<script>
+// Page text in the app's 8 languages, from the browser's language (English otherwise).
+(function () {
+  var T = {
+    es: {h: 'Cada vuelo, en directo de puerta a puerta', p: 'FlightPath muestra los aviones que hay en el cielo ahora mismo en un mapa en vivo. Toca cualquier avión para ver adónde va, a qué altura vuela y cuándo aterriza, o busca por número de vuelo o aeropuerto.', ios: 'Descárgalo en el App Store', play: 'Disponible en Google Play', privacy: 'Política de privacidad', rules: 'Normas de la comunidad', support: 'Soporte'},
+    fr: {h: 'Chaque vol, en direct de porte à porte', p: 'FlightPath affiche les avions dans le ciel en ce moment sur une carte en direct. Touchez un avion pour voir sa destination, son altitude et son heure d’arrivée, ou cherchez par numéro de vol ou aéroport.', ios: 'Télécharger dans l’App Store', play: 'Disponible sur Google Play', privacy: 'Confidentialité', rules: 'Règles de la communauté', support: 'Assistance'},
+    pt: {h: 'Cada voo, ao vivo de portão a portão', p: 'O FlightPath mostra os aviões no céu agora num mapa ao vivo. Toque em qualquer avião para ver para onde vai, a que altitude voa e quando pousa, ou busque pelo número do voo ou aeroporto.', ios: 'Baixar na App Store', play: 'Disponível no Google Play', privacy: 'Política de privacidade', rules: 'Regras da comunidade', support: 'Suporte'},
+    de: {h: 'Jeder Flug, live von Gate zu Gate', p: 'FlightPath zeigt die Flugzeuge, die gerade am Himmel sind, auf einer Live-Karte. Tippe auf ein Flugzeug, um Ziel, Flughöhe und Landezeit zu sehen, oder suche nach Flugnummer oder Flughafen.', ios: 'Im App Store laden', play: 'Jetzt bei Google Play', privacy: 'Datenschutz', rules: 'Community-Regeln', support: 'Support'},
+    ja: {h: 'すべての便を、ゲートからゲートまでライブで', p: 'FlightPath はいま空を飛んでいる飛行機をライブ地図に表示します。機体をタップすると行き先、高度、到着時刻がわかります。便名や空港でも検索できます。', ios: 'App Store でダウンロード', play: 'Google Play で手に入れよう', privacy: 'プライバシーポリシー', rules: 'コミュニティルール', support: 'サポート'},
+    zh: {h: '每个航班，从登机口到登机口实时跟踪', p: 'FlightPath 在实时地图上显示此刻空中的飞机。点按任意飞机即可查看去向、飞行高度和降落时间，也可按航班号或机场搜索。', ios: '在 App Store 下载', play: '在 Google Play 获取', privacy: '隐私政策', rules: '社区规则', support: '支持'},
+    id: {h: 'Setiap penerbangan, langsung dari gerbang ke gerbang', p: 'FlightPath menampilkan pesawat yang sedang terbang di peta langsung. Ketuk pesawat mana pun untuk melihat tujuan, ketinggian, dan waktu mendaratnya, atau cari berdasarkan nomor penerbangan atau bandara.', ios: 'Unduh di App Store', play: 'Dapatkan di Google Play', privacy: 'Kebijakan privasi', rules: 'Aturan komunitas', support: 'Bantuan'}
+  };
+  var L = T[(navigator.language || 'en').slice(0, 2).toLowerCase()];
+  if (!L) return;
+  document.documentElement.lang = navigator.language;
+  document.querySelectorAll('[data-t]').forEach(function (e) { if (L[e.dataset.t]) e.textContent = L[e.dataset.t]; });
+})();
+</script></body></html>

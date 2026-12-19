@@ -29,21 +29,38 @@
     <div class="route" id="route" hidden><span id="from"></span><i></i><span id="to"></span></div>
   </div>
   <p id="date" class="muted" hidden></p>
-  <p>See where it is right now, with times, gates and delays, in the FlightPath app.</p>
+  <p data-t="see">See where it is right now, with times, gates and delays, in the FlightPath app.</p>
 </div>
 <div class="card" id="none" hidden>
-  <h1 style="font-size:28px;margin:0">Track any flight live</h1>
-  <p>No flight in this link. FlightPath shows every plane in the sky on a live map.</p>
+  <h1 style="font-size:28px;margin:0" data-t="anyT">Track any flight live</h1>
+  <p data-t="anyB">No flight in this link. FlightPath shows every plane in the sky on a live map.</p>
 </div>
-<a class="btn open" id="open" hidden>Open in FlightPath</a>
-<p class="muted" id="get">Don’t have it yet? It’s free.</p>
+<a class="btn open" id="open" hidden data-t="open">Open in FlightPath</a>
+<p class="muted" id="get" data-t="get">Don’t have it yet? It’s free.</p>
 <div class="stores">
   <a class="store" href="https://apps.apple.com/app/id6797077190">Download on the<b>App Store</b></a>
   <a class="store" href="https://play.google.com/store/apps/details?id=app.flightpath.mobile">GET IT ON<b>Google Play</b></a>
 </div>
-<footer><p class="muted" style="margin:0 0 8px">This page loads no flight data and stores nothing about you.</p><a href="../privacy.html">Privacy policy</a><a href="../support.html">Support</a></footer>
+<footer><p class="muted" style="margin:0 0 8px" data-t="privacyLine">This page loads no flight data and stores nothing about you.</p><a href="../privacy.html" data-t="privacy">Privacy policy</a><a href="../support.html" data-t="support">Support</a></footer>
 </main>
 <script>
+// Page text in the app's 8 languages, picked from the browser's language
+// (English otherwise). {c} = flight code.
+var T = {
+  es: {see: 'Mira dónde está ahora, con horarios, puertas y retrasos, en la app FlightPath.', anyT: 'Sigue cualquier vuelo en directo', anyB: 'Este enlace no tiene vuelo. FlightPath muestra todos los aviones en un mapa en vivo.', open: 'Abrir en FlightPath', get: '¿Aún no la tienes? Es gratis.', getDesk: 'Instala FlightPath en tu teléfono para seguir este vuelo:', privacyLine: 'Esta página no carga datos de vuelos ni guarda nada sobre ti.', privacy: 'Política de privacidad', support: 'Soporte', on: 'Vuelo del', follow: 'Sigue {c} en FlightPath'},
+  fr: {see: 'Voyez où il est en ce moment, avec horaires, portes et retards, dans l’app FlightPath.', anyT: 'Suivez n’importe quel vol en direct', anyB: 'Aucun vol dans ce lien. FlightPath montre tous les avions sur une carte en direct.', open: 'Ouvrir dans FlightPath', get: 'Pas encore l’app ? Elle est gratuite.', getDesk: 'Installez FlightPath sur votre téléphone pour suivre ce vol :', privacyLine: 'Cette page ne charge aucune donnée de vol et ne conserve rien sur vous.', privacy: 'Confidentialité', support: 'Assistance', on: 'Vol du', follow: 'Suivez {c} sur FlightPath'},
+  pt: {see: 'Veja onde ele está agora, com horários, portões e atrasos, no app FlightPath.', anyT: 'Acompanhe qualquer voo ao vivo', anyB: 'Este link não tem voo. O FlightPath mostra todos os aviões num mapa ao vivo.', open: 'Abrir no FlightPath', get: 'Ainda não tem? É grátis.', getDesk: 'Instale o FlightPath no celular para acompanhar este voo:', privacyLine: 'Esta página não carrega dados de voo nem guarda nada sobre você.', privacy: 'Política de privacidade', support: 'Suporte', on: 'Voo em', follow: 'Acompanhe {c} no FlightPath'},
+  de: {see: 'Sieh in der FlightPath-App, wo er gerade ist – mit Zeiten, Gates und Verspätungen.', anyT: 'Jeden Flug live verfolgen', anyB: 'Dieser Link enthält keinen Flug. FlightPath zeigt jedes Flugzeug auf einer Live-Karte.', open: 'In FlightPath öffnen', get: 'Noch nicht installiert? Die App ist kostenlos.', getDesk: 'Hol dir FlightPath aufs Handy, um diesen Flug zu verfolgen:', privacyLine: 'Diese Seite lädt keine Flugdaten und speichert nichts über dich.', privacy: 'Datenschutz', support: 'Support', on: 'Flug am', follow: '{c} in FlightPath verfolgen'},
+  ja: {see: 'FlightPath アプリで、現在地・時刻・ゲート・遅延を確認できます。', anyT: 'どの便もライブで追跡', anyB: 'このリンクには便が含まれていません。FlightPath は空のすべての飛行機をライブ地図に表示します。', open: 'FlightPath で開く', get: 'まだお持ちでない方は無料でどうぞ。', getDesk: 'この便を追うにはスマートフォンに FlightPath を入れてください：', privacyLine: 'このページは便のデータを読み込まず、あなたの情報を保存しません。', privacy: 'プライバシーポリシー', support: 'サポート', on: '運航日', follow: 'FlightPath で {c} をフォロー'},
+  zh: {see: '在 FlightPath 应用中查看它现在的位置、时间、登机口和延误。', anyT: '实时跟踪任意航班', anyB: '此链接不包含航班。FlightPath 在实时地图上显示空中的每一架飞机。', open: '在 FlightPath 中打开', get: '还没有安装？免费下载。', getDesk: '在手机上安装 FlightPath 即可跟踪此航班：', privacyLine: '此页面不加载航班数据，也不保存你的任何信息。', privacy: '隐私政策', support: '支持', on: '航班日期', follow: '在 FlightPath 上关注 {c}'},
+  id: {see: 'Lihat posisinya sekarang, lengkap dengan jadwal, gerbang, dan penundaan, di aplikasi FlightPath.', anyT: 'Lacak penerbangan apa pun secara langsung', anyB: 'Tautan ini tidak berisi penerbangan. FlightPath menampilkan semua pesawat di peta langsung.', open: 'Buka di FlightPath', get: 'Belum punya? Gratis.', getDesk: 'Pasang FlightPath di ponselmu untuk mengikuti penerbangan ini:', privacyLine: 'Halaman ini tidak memuat data penerbangan dan tidak menyimpan apa pun tentangmu.', privacy: 'Kebijakan privasi', support: 'Bantuan', on: 'Penerbangan', follow: 'Ikuti {c} di FlightPath'}
+};
+var L = T[(navigator.language || 'en').slice(0, 2).toLowerCase()];
+if (L) {
+  document.documentElement.lang = navigator.language;
+  document.querySelectorAll('[data-t]').forEach(function (e) { if (L[e.dataset.t]) e.textContent = L[e.dataset.t]; });
+}
+function t(k, en) { return L && L[k] ? L[k] : en; }
 (function () {
   var q = new URLSearchParams(location.search);
   var f = (q.get('f') || '').toUpperCase();
@@ -58,10 +75,10 @@
   var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(q.get('d') || '');
   if (d) {
     var dt = new Date(Date.UTC(+d[1], +d[2] - 1, +d[3]));
-    if (!isNaN(dt)) { $('date').textContent = 'Flight on ' + dt.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); $('date').hidden = false; }
+    if (!isNaN(dt)) { $('date').textContent = t('on', 'Flight on') + ' ' + dt.toLocaleDateString(navigator.language || undefined, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); $('date').hidden = false; }
   }
   $('flight').hidden = false;
-  document.title = 'Follow ' + c + ' on FlightPath';
+  document.title = t('follow', 'Follow {c} on FlightPath').replace('{c}', c);
   // Open button: the app's own scheme (same link the home-screen widgets use).
   // Android: an intent URL that falls back to Google Play. Desktop: none.
   var ua = navigator.userAgent, path = 'app/flight/' + f + '?w=share', open = $('open');
@@ -73,7 +90,7 @@
     open.href = 'flightpath://' + path;
     open.hidden = false;
   } else {
-    $('get').textContent = 'Get FlightPath on your phone to follow this flight:';
+    $('get').textContent = t('getDesk', 'Get FlightPath on your phone to follow this flight:');
   }
 })();
 </script>
