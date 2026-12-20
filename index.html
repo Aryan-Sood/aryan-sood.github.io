@@ -1,24 +1,320 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.png"><title>FlightPath - Flight tracker</title><meta name="description" content="Track live flights on a map. Times, gates, delays and aircraft details for flights across the sky."></head><body><main>
-<a class="brand" href="index.html"><img src="icon.png" alt="">FlightPath</a>
-<h1 data-t="h">Every flight, live from gate to gate</h1>
-<p data-t="p">FlightPath shows the planes in the sky right now on a live map. Tap any aircraft to see where it's headed, how high it's flying and when it lands, or search by flight number or airport.</p>
-<div class="btns"><a class="btn" href="https://apps.apple.com/app/id6797077190" data-t="ios">Download on the App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=app.flightpath.mobile" data-t="play">Get it on Google Play</a></div>
-<footer><a href="index.html">FlightPath</a><a href="privacy.html" data-t="privacy">Privacy policy</a><a href="rules.html" data-t="rules">Community rules</a><a href="support.html" data-t="support">Support</a></footer></main>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlightPath - Flight tracker</title>
+<meta name="description" content="See every plane flying above you, live. Point your phone at the sky to identify planes, watch 27 aircraft in 3D and get a lock-screen countdown for your flight. Free on iPhone, iPad and Android.">
+<meta property="og:title" content="FlightPath - See every plane flying above you, live">
+<meta property="og:description" content="Point your phone at the sky to identify planes, watch 27 aircraft in 3D and track your flight on your lock screen. Free, no sign-up.">
+<meta property="og:image" content="https://aryan-sood.github.io/img/03-sky.webp">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#F5F8FC;--surface:#FFFFFF;--line:#DDE5EF;--ink:#0F1B2D;--ink2:#4A5A70;--ink3:#5F6E83;--pri:#1A66E0;--soft:#E7F0FD;--night:#0B1420}
+@media (prefers-color-scheme:dark){:root{--bg:#0E0F11;--surface:#1A1B1E;--line:#2A2C30;--ink:#EEF1F5;--ink2:#A7AFBA;--ink3:#8A929D;--pri:#4D8EF7;--soft:#1E2229}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;margin:0}
+a{color:var(--pri)}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* nav */
+.top{position:fixed;inset:0 0 auto;z-index:20;transition:background .3s,box-shadow .3s}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.top.solid{background:rgba(11,20,32,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:600;font-size:19px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.nav-cta{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);transition:background .2s}
+.nav-cta:hover{background:rgba(255,255,255,.22)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 80% at 70% 10%,#1E4E9A 0%,#12305E 35%,var(--night) 75%);padding:110px 0 0;min-height:100vh;min-height:100svh;display:flex;align-items:center}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;width:100%}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff9,transparent),radial-gradient(1px 1px at 70% 20%,#fff8,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff6,transparent),radial-gradient(1px 1px at 85% 60%,#fff9,transparent),radial-gradient(1px 1px at 10% 80%,#fff7,transparent),radial-gradient(1.5px 1.5px at 55% 45%,#fff5,transparent),radial-gradient(1px 1px at 92% 15%,#fff8,transparent),radial-gradient(1px 1px at 30% 12%,#fff6,transparent);animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.5}to{opacity:1}}
+.flyer{position:absolute;left:0;top:0;z-index:1;width:22px;height:22px;color:#fff;opacity:.85;offset-rotate:auto 90deg;animation:fly linear infinite;pointer-events:none}
+.f1{offset-path:path("M -100 620 C 300 520, 700 640, 1700 260");animation-duration:22s}
+.f2{offset-path:path("M 1700 120 C 1200 260, 600 140, -150 360");animation-duration:30s;animation-delay:-11s;width:16px;height:16px;opacity:.6}
+.f3{offset-path:path("M -150 300 C 400 200, 900 420, 1700 520");animation-duration:38s;animation-delay:-24s;width:13px;height:13px;opacity:.45}
+@keyframes fly{from{offset-distance:0%}to{offset-distance:100%}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#9FC2FF}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:#3DDC84;animation:live 2s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(61,220,132,.55)}70%{box-shadow:0 0 0 10px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+.hero h1{font-size:clamp(40px,6.2vw,68px);line-height:1.04;margin:18px 0}
+.hero h1 .grad{background:linear-gradient(90deg,#9FC2FF,#fff 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.6vw,20px);color:#C9D7EA;max-width:520px;margin:0}
+.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.store{display:inline-flex;align-items:center;gap:12px;padding:11px 20px 11px 16px;border-radius:14px;background:#fff;color:#0F1B2D;text-decoration:none;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.store:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.store svg{width:26px;height:26px;flex:none}
+.store small{display:block;font-size:11px;line-height:1.1;color:#4A5A70}
+.store b{display:block;font-weight:600;font-size:18px;line-height:1.15}
+.store.dark{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:none}
+.store.dark small{color:#C9D7EA}
+.meta{margin-top:18px;font-size:14px;color:#9FB2CC}
+.stage{position:relative;height:640px;display:flex;justify-content:center;align-items:flex-end}
+.rings{position:absolute;left:50%;top:46%;width:0;height:0}
+.rings span{position:absolute;width:520px;height:520px;left:-260px;top:-260px;border-radius:50%;border:1px solid rgba(159,194,255,.28);animation:ring 6s ease-out infinite;opacity:0}
+.rings span:nth-child(2){animation-delay:2s}.rings span:nth-child(3){animation-delay:4s}
+@keyframes ring{0%{transform:scale(.2);opacity:0}25%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+.phone{position:relative;border-radius:44px;padding:10px;background:#0F1B2D;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 40px 90px rgba(0,0,0,.45)}
+.phone img{border-radius:34px;width:100%}
+.p-main{width:290px;z-index:2;animation:bob 7s ease-in-out infinite;margin-bottom:-60px}
+.p-back{position:absolute;width:240px;left:4%;bottom:120px;opacity:.92;animation:bob2 8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes bob2{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(-7deg) translateY(10px)}}
+.chip{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(15,27,45,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);font-size:14px;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:chip 6s ease-in-out infinite;white-space:nowrap}
+.chip b{font-weight:600}
+.chip.c1{right:0;top:150px}.chip.c2{right:8%;bottom:130px;animation-delay:-3s}
+@keyframes chip{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* stats */
+.stats{background:var(--surface);border-bottom:1px solid var(--line)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-top:40px;padding-bottom:40px;text-align:center}
+.stat b{display:block;font-weight:600;font-size:40px;line-height:1;color:var(--pri);font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:8px;color:var(--ink2);font-size:15px}
+
+/* features */
+.feature{padding:110px 0}
+.feature.alt{background:var(--surface)}
+.feature .wrap{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.feature.flip .copy{order:2}
+.kicker{font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--pri)}
+.feature h2{font-size:clamp(32px,4vw,46px);line-height:1.08;margin:12px 0 16px}
+.feature p{color:var(--ink2);font-size:18px;margin:0 0 22px;max-width:480px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.tags li{padding:7px 13px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:14px;font-weight:500}
+.shot{display:flex;justify-content:center;position:relative}
+.shot::before{content:"";position:absolute;inset:8% 10%;border-radius:50%;background:radial-gradient(closest-side,rgba(26,102,224,.28),transparent);filter:blur(24px)}
+.shot .phone{width:300px;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.shot .phone:hover{transform:translateY(-8px) rotate(-1deg)}
+
+/* more grid */
+.more{padding:110px 0}
+.more h2{font-size:clamp(30px,3.6vw,42px);text-align:center;margin-bottom:12px}
+.more .sub{text-align:center;color:var(--ink2);margin:0 auto 48px;max-width:560px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;transition:transform .3s,border-color .3s,box-shadow .3s}
+.card:hover{transform:translateY(-4px);border-color:var(--pri);box-shadow:0 16px 40px rgba(15,27,45,.08)}
+.card .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--pri);margin-bottom:14px}
+.card .ic svg{width:22px;height:22px}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{margin:0;color:var(--ink2);font-size:15px;line-height:1.5}
+
+/* final cta */
+.cta{position:relative;overflow:hidden;color:#fff;text-align:center;background:radial-gradient(90% 120% at 50% 0%,#1E4E9A 0%,#12305E 40%,var(--night) 80%);padding:110px 0}
+.cta .wrap{position:relative}
+.cta h2{font-size:clamp(32px,4.4vw,52px);line-height:1.08}
+.cta p{color:#C9D7EA;margin:16px auto 0;max-width:520px}
+.cta .stores{justify-content:center}
+
+footer{padding:34px 0 46px;color:var(--ink3);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between}
+footer .links{display:flex;flex-wrap:wrap;gap:18px}
+footer a{color:var(--ink2);text-decoration:none}
+footer a:hover{color:var(--pri)}
+
+/* entrance + scroll reveal */
+.hero .in-1,.hero .in-2,.hero .in-3,.hero .in-4{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
+.hero .in-2{animation-delay:.12s}.hero .in-3{animation-delay:.24s}.hero .in-4{animation-delay:.36s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.js .reveal{opacity:0;transform:translateY(36px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.d1{transition-delay:.1s}.js .reveal.d2{transition-delay:.2s}.js .reveal.d3{transition-delay:.3s}
+.js .reveal.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hero{padding-top:96px}
+  .hero .wrap,.feature .wrap{grid-template-columns:1fr;gap:44px}
+  .hero .wrap{text-align:center}.lead{margin:0 auto}.stores{justify-content:center}
+  .stage{height:500px}.p-main{width:236px}.p-back{width:186px;left:6%;bottom:100px}
+  .chip.c1{right:2%;top:40px}.chip.c2{right:4%;bottom:90px}
+  .feature{padding:80px 0}.feature.flip .copy{order:0}.feature .copy{text-align:center}.feature p{margin-left:auto;margin-right:auto}.tags{justify-content:center}
+  .shot .phone{width:250px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .stats .wrap{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:520px){
+  .grid{grid-template-columns:1fr}
+  .p-back{display:none}
+  .chip{font-size:13px;padding:8px 11px}.chip.c1{right:0}
+  .stat b{font-size:32px}
+  .store{padding:10px 16px 10px 13px}.store b{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .reveal{opacity:1;transform:none}
+  .flyer{display:none}
+  html{scroll-behavior:auto}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+
+<div class="top" id="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="icon.png" alt="">FlightPath</a>
+  <a class="nav-cta" href="#get">Get the app</a>
+</div></div>
+
+<header class="hero">
+  <div class="stars"></div>
+  <svg class="flyer f1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+  <svg class="flyer f2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+  <svg class="flyer f3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow in-1"><span class="dot"></span>Live flight tracker</span>
+      <h1 class="in-2">See every plane <span class="grad">flying above you</span>, live</h1>
+      <p class="lead in-3">Point your phone at the sky to see which plane it is, watch it in 3D, and follow your own flight on your lock screen.</p>
+      <div class="stores in-4">
+        <a class="store" href="https://apps.apple.com/app/id6797077190"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8s2.3-1.3 3.1-2.5c1-1.4 1.4-2.8 1.4-2.9 0 0-2.6-1-2.6-4.1zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+        <a class="store dark" href="https://play.google.com/store/apps/details?id=app.flightpath.mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 2.2c-.3.3-.4.7-.4 1.2v17.2c0 .5.1.9.4 1.2l.1.1 9.6-9.6v-.2L3.7 2.1z"/><path fill="#FBBC04" d="M16.5 15.5l-3.2-3.2v-.2l3.2-3.2.1.1 3.8 2.2c1.1.6 1.1 1.6 0 2.2l-3.8 2.2z"/><path fill="#EA4335" d="M16.6 15.4L13.3 12l-9.7 9.8c.4.4 1 .4 1.7 0l11.3-6.4"/><path fill="#4285F4" d="M16.6 8.6L5.3 2.2c-.7-.4-1.3-.3-1.7.1l9.7 9.7z"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+      </div>
+      <div class="meta in-4">Free · No sign-up · iPhone, iPad and Android</div>
+    </div>
+    <div class="stage">
+      <div class="rings"><span></span><span></span><span></span></div>
+      <div class="phone p-back"><img src="img/03-sky.webp" alt="Point at the sky: planes labelled in the sky" width="600" height="1304"></div>
+      <div class="phone p-main"><img src="img/01-live-map.webp" alt="FlightPath live map with planes" width="600" height="1160" fetchpriority="high"></div>
+      <div class="chip c1">✈︎ <span><b>AI 101</b> is 11 km above you</span></div>
+      <div class="chip c2">🛬 <span>Lands in <b>2h 14m</b></span></div>
+    </div>
+  </div>
+</header>
+
+<section class="stats"><div class="wrap">
+  <div class="stat reveal"><b data-count="27">27</b><span>aircraft types in 3D</span></div>
+  <div class="stat reveal d1"><b data-count="40" data-suffix="+">40+</b><span>airline liveries</span></div>
+  <div class="stat reveal d2"><b data-count="8">8</b><span>languages</span></div>
+  <div class="stat reveal d3"><b>Free</b><span>no account needed</span></div>
+</div></section>
+
+<section class="feature"><div class="wrap">
+  <div class="copy reveal">
+    <div class="kicker">Point at the sky</div>
+    <h2>Hold up your phone. See the plane.</h2>
+    <p>Aim your camera at the sky and every plane within 150 km is labelled where it really is, with its flight number, aircraft type, altitude and distance.</p>
+    <ul class="tags"><li>Camera view</li><li>Live positions</li><li>Tap to open on the map</li></ul>
+  </div>
+  <div class="shot reveal d1"><div class="phone"><img src="img/03-sky.webp" alt="Sky pointer labelling planes" width="600" height="1304" loading="lazy"></div></div>
+</div></section>
+
+<section class="feature alt flip"><div class="wrap">
+  <div class="copy reveal">
+    <div class="kicker">Live map</div>
+    <h2>Every flight, right now</h2>
+    <p>Watch flights move across the world in real time. Find out what's right above you, see everything within 50 km, and tap any plane for its route, photo, gates and delays.</p>
+    <ul class="tags"><li>Right above you</li><li>Follow a plane</li><li>Day &amp; night map</li><li>Satellite and dark styles</li></ul>
+  </div>
+  <div class="shot reveal d1"><div class="phone"><img src="img/01-live-map.webp" alt="Live map" width="600" height="1160" loading="lazy"></div></div>
+</div></section>
+
+<section class="feature"><div class="wrap">
+  <div class="copy reveal">
+    <div class="kicker">3D aircraft</div>
+    <h2>Watch your plane in 3D</h2>
+    <p>27 aircraft types in real airline liveries, parked at the gate, taking off or cruising, by day, at sunset or at night. Switch on Live and the model flies like the real flight.</p>
+    <ul class="tags"><li>Live follow</li><li>Parked · Takeoff · Flying</li><li>Day · Sunset · Night</li></ul>
+  </div>
+  <div class="shot reveal d1"><div class="phone"><img src="img/02-3d.webp" alt="3D aircraft viewer" width="600" height="1304" loading="lazy"></div></div>
+</div></section>
+
+<section class="feature alt flip"><div class="wrap">
+  <div class="copy reveal">
+    <div class="kicker">Track a flight</div>
+    <h2>Your flight, on your lock screen</h2>
+    <p>A live countdown on your lock screen and Dynamic Island, or a live notification on Android, with alerts for take-off, landing, delays and gate changes. Send family a live link so they can follow along.</p>
+    <ul class="tags"><li>Live Activity</li><li>Delay &amp; gate alerts</li><li>Home-screen widgets</li><li>Share a live link</li></ul>
+  </div>
+  <div class="shot reveal d1"><div class="phone"><img src="img/04-lock.webp" alt="Lock-screen countdown" width="600" height="1304" loading="lazy"></div></div>
+</div></section>
+
+<section class="feature"><div class="wrap">
+  <div class="copy reveal">
+    <div class="kicker">Hangar</div>
+    <h2>Collect the planes you spot</h2>
+    <p>Every aircraft type you spot near you goes into your Hangar. Chase monthly seasons, finish weekly challenges, earn badges, and find the rarest plane in the sky each day.</p>
+    <ul class="tags"><li>Seasons &amp; badges</li><li>Plane of the day</li><li>Rare plane alerts</li></ul>
+  </div>
+  <div class="shot reveal d1"><div class="phone"><img src="img/06-hangar.webp" alt="Hangar collection" width="600" height="1304" loading="lazy"></div></div>
+</div></section>
+
+<section class="feature alt flip"><div class="wrap">
+  <div class="copy reveal">
+    <div class="kicker">My flights</div>
+    <h2>Your flying, in numbers</h2>
+    <p>Log the flights you take and see your year in the air: distance, hours, airports, airlines and a map of every route. Share your stats card when you're done.</p>
+    <ul class="tags"><li>Routes map</li><li>Yearly stats</li><li>Shareable card</li></ul>
+  </div>
+  <div class="shot reveal d1"><div class="phone"><img src="img/07-my-flights.webp" alt="My flights stats" width="600" height="1304" loading="lazy"></div></div>
+</div></section>
+
+<section class="more"><div class="wrap">
+  <h2 class="reveal">And plenty more</h2>
+  <p class="sub reveal d1">Small touches for people who love looking up.</p>
+  <div class="grid">
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2"/><circle cx="12" cy="12" r="4"/></svg></div><h3>Day &amp; night</h3><p>The night side of the Earth, shaded live on the map.</p></div>
+    <div class="card reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17c4-1 6-6 9-6s4 3 9 2"/><path d="M3 12c4-1 6-5 9-5"/></svg></div><h3>Light trails</h3><p>Glowing trails behind every plane from the last 8 minutes.</p></div>
+    <div class="card reveal d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>On-time record</h3><p>On-time %, average delay and the last trips for any flight number.</p></div>
+    <div class="card reveal d3"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><h3>Rare plane alerts</h3><p>A heads-up when an A380, a 747 or a rare type flies near you.</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg></div><h3>Widgets</h3><p>Your tracked flight and the planes above you, on your home screen.</p></div>
+    <div class="card reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2"/><path d="M8 7h6"/></svg></div><h3>Encyclopedia</h3><p>Aircraft, airlines, airports and aviation terms, explained.</p></div>
+    <div class="card reveal d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div><h3>Flight ratings</h3><p>See what other travellers thought of a flight, and rate yours.</p></div>
+    <div class="card reveal d3"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3>8 languages</h3><p>English, Español, Français, Português, Deutsch, 日本語, 中文, Bahasa Indonesia.</p></div>
+  </div>
+</div></section>
+
+<section class="cta" id="get">
+  <div class="stars"></div>
+  <div class="wrap">
+    <h2 class="reveal">What's flying over you right now?</h2>
+    <p class="reveal d1">FlightPath is free on iPhone, iPad and Android. No sign-up, just open it and look up.</p>
+    <div class="stores reveal d2">
+      <a class="store" href="https://apps.apple.com/app/id6797077190"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8s2.3-1.3 3.1-2.5c1-1.4 1.4-2.8 1.4-2.9 0 0-2.6-1-2.6-4.1zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+      <a class="store dark" href="https://play.google.com/store/apps/details?id=app.flightpath.mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 2.2c-.3.3-.4.7-.4 1.2v17.2c0 .5.1.9.4 1.2l.1.1 9.6-9.6v-.2L3.7 2.1z"/><path fill="#FBBC04" d="M16.5 15.5l-3.2-3.2v-.2l3.2-3.2.1.1 3.8 2.2c1.1.6 1.1 1.6 0 2.2l-3.8 2.2z"/><path fill="#EA4335" d="M16.6 15.4L13.3 12l-9.7 9.8c.4.4 1 .4 1.7 0l11.3-6.4"/><path fill="#4285F4" d="M16.6 8.6L5.3 2.2c-.7-.4-1.3-.3-1.7.1l9.7 9.7z"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>© 2026 FlightPath</span>
+  <div class="links"><a href="privacy.html">Privacy policy</a><a href="rules.html">Community rules</a><a href="support.html">Support</a></div>
+</div></footer>
+
 <script>
-// Page text in the app's 8 languages, from the browser's language (English otherwise).
 (function () {
-  var T = {
-    es: {h: 'Cada vuelo, en directo de puerta a puerta', p: 'FlightPath muestra los aviones que hay en el cielo ahora mismo en un mapa en vivo. Toca cualquier avión para ver adónde va, a qué altura vuela y cuándo aterriza, o busca por número de vuelo o aeropuerto.', ios: 'Descárgalo en el App Store', play: 'Disponible en Google Play', privacy: 'Política de privacidad', rules: 'Normas de la comunidad', support: 'Soporte'},
-    fr: {h: 'Chaque vol, en direct de porte à porte', p: 'FlightPath affiche les avions dans le ciel en ce moment sur une carte en direct. Touchez un avion pour voir sa destination, son altitude et son heure d’arrivée, ou cherchez par numéro de vol ou aéroport.', ios: 'Télécharger dans l’App Store', play: 'Disponible sur Google Play', privacy: 'Confidentialité', rules: 'Règles de la communauté', support: 'Assistance'},
-    pt: {h: 'Cada voo, ao vivo de portão a portão', p: 'O FlightPath mostra os aviões no céu agora num mapa ao vivo. Toque em qualquer avião para ver para onde vai, a que altitude voa e quando pousa, ou busque pelo número do voo ou aeroporto.', ios: 'Baixar na App Store', play: 'Disponível no Google Play', privacy: 'Política de privacidade', rules: 'Regras da comunidade', support: 'Suporte'},
-    de: {h: 'Jeder Flug, live von Gate zu Gate', p: 'FlightPath zeigt die Flugzeuge, die gerade am Himmel sind, auf einer Live-Karte. Tippe auf ein Flugzeug, um Ziel, Flughöhe und Landezeit zu sehen, oder suche nach Flugnummer oder Flughafen.', ios: 'Im App Store laden', play: 'Jetzt bei Google Play', privacy: 'Datenschutz', rules: 'Community-Regeln', support: 'Support'},
-    ja: {h: 'すべての便を、ゲートからゲートまでライブで', p: 'FlightPath はいま空を飛んでいる飛行機をライブ地図に表示します。機体をタップすると行き先、高度、到着時刻がわかります。便名や空港でも検索できます。', ios: 'App Store でダウンロード', play: 'Google Play で手に入れよう', privacy: 'プライバシーポリシー', rules: 'コミュニティルール', support: 'サポート'},
-    zh: {h: '每个航班，从登机口到登机口实时跟踪', p: 'FlightPath 在实时地图上显示此刻空中的飞机。点按任意飞机即可查看去向、飞行高度和降落时间，也可按航班号或机场搜索。', ios: '在 App Store 下载', play: '在 Google Play 获取', privacy: '隐私政策', rules: '社区规则', support: '支持'},
-    id: {h: 'Setiap penerbangan, langsung dari gerbang ke gerbang', p: 'FlightPath menampilkan pesawat yang sedang terbang di peta langsung. Ketuk pesawat mana pun untuk melihat tujuan, ketinggian, dan waktu mendaratnya, atau cari berdasarkan nomor penerbangan atau bandara.', ios: 'Unduh di App Store', play: 'Dapatkan di Google Play', privacy: 'Kebijakan privasi', rules: 'Aturan komunitas', support: 'Bantuan'}
+  var top = document.getElementById('top');
+  var onScroll = function () { top.classList.toggle('solid', window.scrollY > 40); };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  var items = document.querySelectorAll('.reveal');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) { items.forEach(function (e) { e.classList.add('in'); }); return; }
+
+  // Count a stat up once, as it scrolls in.
+  var count = function (el) {
+    var to = +el.dataset.count, suf = el.dataset.suffix || '', t0 = null;
+    var step = function (t) {
+      t0 = t0 || t;
+      var k = Math.min(1, (t - t0) / 1200);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   };
-  var L = T[(navigator.language || 'en').slice(0, 2).toLowerCase()];
-  if (!L) return;
-  document.documentElement.lang = navigator.language;
-  document.querySelectorAll('[data-t]').forEach(function (e) { if (L[e.dataset.t]) e.textContent = L[e.dataset.t]; });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      var n = e.target.querySelector('[data-count]');
+      if (n) count(n);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  items.forEach(function (e) { io.observe(e); });
 })();
-</script></body></html>
+</script>
+</body>
+</html>
