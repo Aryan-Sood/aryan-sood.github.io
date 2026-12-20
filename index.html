@@ -135,6 +135,12 @@ footer a:hover{color:var(--pri)}
   .grid{grid-template-columns:repeat(2,1fr)}
   .stats .wrap{grid-template-columns:repeat(2,1fr)}
 }
+@media (max-width:600px){
+  /* phone-width paths: the desktop ones run ~1,700 px, so a plane crossed a phone screen for seconds per loop */
+  .f1{offset-path:path("M -40 110 C 100 60, 260 150, 440 70");animation-duration:11s}
+  .f2{offset-path:path("M 440 520 C 300 470, 150 560, -40 500");animation-duration:14s;animation-delay:-5s}
+  .f3{offset-path:path("M -40 640 C 120 600, 280 700, 440 620");animation-duration:18s;animation-delay:-9s}
+}
 @media (max-width:520px){
   .grid{grid-template-columns:1fr}
   .p-back{display:none}
