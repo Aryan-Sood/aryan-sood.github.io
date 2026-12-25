@@ -1,59 +1,83 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="icon" href="../icon.png">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="../icon.png">
 <title>Follow this flight on FlightPath</title>
-<meta name="description" content="See where this flight is right now, with times, gates and delays, in the FlightPath app.">
+<meta name="description" content="See where this flight is right now, live on a map.">
 <meta property="og:title" content="Follow this flight on FlightPath">
-<meta property="og:description" content="See where it is right now, with times, gates and delays.">
+<meta property="og:description" content="See where it is right now, live on a map.">
 <meta property="og:image" content="https://aryan-sood.github.io/icon.png">
 <style>
-/* Share link landing (design: canvas page "Share links"). Reads the link's
-   query only: f = flight ident, c = code, r = FROM-TO, a = airline, d = date.
-   Fetches no flight data. */
-.flight{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
-.flight .id{flex:1 1 220px}
-.eyebrow{font:600 12px/16px Inter,sans-serif;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase}
-.code{font:700 44px/1.1 'Space Grotesk',Inter,sans-serif;margin:2px 0 0;color:var(--ink)}
-.route{display:flex;align-items:center;gap:12px;font:700 28px/1.2 'Space Grotesk',Inter,sans-serif;color:var(--ink)}
-.route i{display:block;width:48px;height:2px;background:var(--line)}
-.card p{margin:12px 0 0}
-.open{display:block;text-align:center;margin-top:20px;padding:14px 20px;font-size:17px}
-.stores{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.store{display:inline-block;padding:8px 16px;border-radius:10px;background:#000;color:#fff;text-decoration:none;font:400 11px/13px Inter,sans-serif;border:1px solid var(--ink3)}
-.store b{display:block;font:600 17px/20px Inter,sans-serif}
-.muted{color:var(--ink3);font-size:15px}
+/* Live share page (design: canvas page "Share links", board "Live share page").
+   Link: f = flight ident, c = code, r = FROM-TO, a = airline, d = date.
+   Polls the backend's free GET /share/{ident}; the map is our own land outline
+   (land.json, Natural Earth 1:110m, public domain) on a canvas: no map key,
+   no third-party requests. */
+:root{--bg:#F5F8FC;--sheet:#fff;--line:#E3E9F0;--ink:#0F1B2D;--ink2:#3C4C62;--ink3:#5F6E83;--pri:#1A66E0;--ok:#0E7A46;--sea:#BFE3EE;--land:#F4EFE4;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0E0F11;--sheet:#1A1B1E;--line:#2A2C30;--ink:#F1F3F5;--ink2:#C3C8CF;--ink3:#9AA1AB;--pri:#4D8EF7;--ok:#4CC38A;--sea:#141C27;--land:#2A3442;--on:#08111F}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:400 15px/1.4 -apple-system,system-ui,Roboto,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}
+a{color:var(--pri)}
 [hidden]{display:none!important}
-</style></head><body><main>
-<a class="brand" href="../index.html"><img src="../icon.png" alt="">FlightPath</a>
-<div class="card" id="flight" hidden>
-  <div class="flight">
-    <div class="id"><div class="eyebrow" id="airline"></div><h1 class="code" id="code"></h1></div>
-    <div class="route" id="route" hidden><span id="from"></span><i></i><span id="to"></span></div>
-  </div>
-  <p id="date" class="muted" hidden></p>
-  <p data-t="see">See where it is right now, with times, gates and delays, in the FlightPath app.</p>
-</div>
-<div class="card" id="none" hidden>
-  <h1 style="font-size:28px;margin:0" data-t="anyT">Track any flight live</h1>
-  <p data-t="anyB">No flight in this link. FlightPath shows every plane in the sky on a live map.</p>
-</div>
-<a class="btn open" id="open" hidden data-t="open">Open in FlightPath</a>
-<p class="muted" id="get" data-t="get">Don’t have it yet? It’s free.</p>
-<div class="stores">
+#map{position:relative;flex:1;min-height:38vh}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+header{position:absolute;z-index:1;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));height:48px;border-radius:24px;background:var(--sheet);display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px}
+header a{text-decoration:none;color:var(--ink);font-weight:700;font-size:17px}
+header a.get{background:var(--pri);color:var(--on);font-weight:600;font-size:14px;border-radius:18px;padding:8px 14px}
+main{background:var(--sheet);border-radius:28px 28px 0 0;margin-top:-28px;position:relative;z-index:1;padding:22px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{margin:0;font-size:28px;line-height:34px}
+.sub{color:var(--ink3)}
+#state{font-weight:600;color:var(--ink3);text-align:right}
+#state.air{color:var(--ok)}
+.end b{display:block;font-size:24px;line-height:30px}
+.end:last-child{text-align:right}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pri)}
+.stat b{display:block;font-size:17px;font-weight:600}
+.stat span{font-size:13px;color:var(--ink3)}
+p{margin:0;color:var(--ink2)}
+.btn{display:block;text-align:center;border-radius:26px;padding:14px 20px;background:var(--pri);color:var(--on);font-size:17px;font-weight:600;text-decoration:none}
+.small{font-size:13px;color:var(--ink3);text-align:center}
+.stores{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.store{padding:8px 16px;border-radius:10px;background:#000;color:#fff;text-decoration:none;font-size:11px;line-height:13px;border:1px solid var(--ink3)}
+.store b{display:block;font-size:17px;line-height:20px;font-weight:600}
+footer{font-size:13px;color:var(--ink3);text-align:center}
+footer a{margin:0 8px}
+@media (min-width:800px){
+  body{display:block}
+  #map{position:fixed;inset:0}
+  header{left:24px;right:auto;width:380px;top:24px}
+  main{position:fixed;left:24px;top:88px;width:380px;margin:0;border-radius:28px;padding:22px 20px;max-height:calc(100% - 112px);overflow:auto}
+}
+</style></head><body>
+<div id="map"><canvas id="cv" role="img"></canvas>
+<header><a href="../index.html">FlightPath</a><a class="get" id="getTop" data-t="getApp" href="../index.html">Get the app</a></header></div>
+<main>
+<div class="row" id="head" hidden><div><h1 id="code"></h1><div class="sub" id="airline"></div></div><div id="state" role="status"></div></div>
+<div class="row" id="ends" hidden><div class="end"><b id="from"></b><span class="sub" id="fromCity"></span></div><div class="end"><b id="to"></b><span class="sub" id="toCity"></span></div></div>
+<div class="bar" id="bar" hidden><i id="fill"></i></div>
+<div class="row" id="stats" hidden><div class="stat"><b id="alt"></b><span data-t="alt">Altitude</span></div><div class="stat"><b id="spd"></b><span data-t="spd">Speed</span></div><div class="stat"><b id="togo"></b><span data-t="togo">To go</span></div></div>
+<p id="date" hidden></p>
+<p id="note" hidden></p>
+<div id="none" hidden><h1 data-t="anyT">Track any flight live</h1><p data-t="anyB">No flight in this link. FlightPath shows every plane in the sky on a live map.</p></div>
+<a class="btn" id="open" hidden></a>
+<div class="small" id="foot"></div>
+<div class="stores" id="stores">
   <a class="store" href="https://apps.apple.com/app/id6797077190">Download on the<b>App Store</b></a>
   <a class="store" href="https://play.google.com/store/apps/details?id=app.flightpath.mobile">GET IT ON<b>Google Play</b></a>
 </div>
-<footer><p class="muted" style="margin:0 0 8px" data-t="privacyLine">This page loads no flight data and stores nothing about you.</p><a href="../privacy.html" data-t="privacy">Privacy policy</a><a href="../support.html" data-t="support">Support</a></footer>
+<footer><div data-t="privacyLine">This page asks our server where the flight is. It sets no cookies.</div><a href="../privacy.html" data-t="privacy">Privacy policy</a><a href="../support.html" data-t="support">Support</a></footer>
 </main>
 <script>
 // Page text in the app's 8 languages, picked from the browser's language
-// (English otherwise). {c} = flight code.
+// (English otherwise). {c} = flight code, {n} = seconds.
 var T = {
-  es: {see: 'Mira dónde está ahora, con horarios, puertas y retrasos, en la app FlightPath.', anyT: 'Sigue cualquier vuelo en directo', anyB: 'Este enlace no tiene vuelo. FlightPath muestra todos los aviones en un mapa en vivo.', open: 'Abrir en FlightPath', get: '¿Aún no la tienes? Es gratis.', getDesk: 'Instala FlightPath en tu teléfono para seguir este vuelo:', privacyLine: 'Esta página no carga datos de vuelos ni guarda nada sobre ti.', privacy: 'Política de privacidad', support: 'Soporte', on: 'Vuelo del', follow: 'Sigue {c} en FlightPath'},
-  fr: {see: 'Voyez où il est en ce moment, avec horaires, portes et retards, dans l’app FlightPath.', anyT: 'Suivez n’importe quel vol en direct', anyB: 'Aucun vol dans ce lien. FlightPath montre tous les avions sur une carte en direct.', open: 'Ouvrir dans FlightPath', get: 'Pas encore l’app ? Elle est gratuite.', getDesk: 'Installez FlightPath sur votre téléphone pour suivre ce vol :', privacyLine: 'Cette page ne charge aucune donnée de vol et ne conserve rien sur vous.', privacy: 'Confidentialité', support: 'Assistance', on: 'Vol du', follow: 'Suivez {c} sur FlightPath'},
-  pt: {see: 'Veja onde ele está agora, com horários, portões e atrasos, no app FlightPath.', anyT: 'Acompanhe qualquer voo ao vivo', anyB: 'Este link não tem voo. O FlightPath mostra todos os aviões num mapa ao vivo.', open: 'Abrir no FlightPath', get: 'Ainda não tem? É grátis.', getDesk: 'Instale o FlightPath no celular para acompanhar este voo:', privacyLine: 'Esta página não carrega dados de voo nem guarda nada sobre você.', privacy: 'Política de privacidade', support: 'Suporte', on: 'Voo em', follow: 'Acompanhe {c} no FlightPath'},
-  de: {see: 'Sieh in der FlightPath-App, wo er gerade ist – mit Zeiten, Gates und Verspätungen.', anyT: 'Jeden Flug live verfolgen', anyB: 'Dieser Link enthält keinen Flug. FlightPath zeigt jedes Flugzeug auf einer Live-Karte.', open: 'In FlightPath öffnen', get: 'Noch nicht installiert? Die App ist kostenlos.', getDesk: 'Hol dir FlightPath aufs Handy, um diesen Flug zu verfolgen:', privacyLine: 'Diese Seite lädt keine Flugdaten und speichert nichts über dich.', privacy: 'Datenschutz', support: 'Support', on: 'Flug am', follow: '{c} in FlightPath verfolgen'},
-  ja: {see: 'FlightPath アプリで、現在地・時刻・ゲート・遅延を確認できます。', anyT: 'どの便もライブで追跡', anyB: 'このリンクには便が含まれていません。FlightPath は空のすべての飛行機をライブ地図に表示します。', open: 'FlightPath で開く', get: 'まだお持ちでない方は無料でどうぞ。', getDesk: 'この便を追うにはスマートフォンに FlightPath を入れてください：', privacyLine: 'このページは便のデータを読み込まず、あなたの情報を保存しません。', privacy: 'プライバシーポリシー', support: 'サポート', on: '運航日', follow: 'FlightPath で {c} をフォロー'},
-  zh: {see: '在 FlightPath 应用中查看它现在的位置、时间、登机口和延误。', anyT: '实时跟踪任意航班', anyB: '此链接不包含航班。FlightPath 在实时地图上显示空中的每一架飞机。', open: '在 FlightPath 中打开', get: '还没有安装？免费下载。', getDesk: '在手机上安装 FlightPath 即可跟踪此航班：', privacyLine: '此页面不加载航班数据，也不保存你的任何信息。', privacy: '隐私政策', support: '支持', on: '航班日期', follow: '在 FlightPath 上关注 {c}'},
-  id: {see: 'Lihat posisinya sekarang, lengkap dengan jadwal, gerbang, dan penundaan, di aplikasi FlightPath.', anyT: 'Lacak penerbangan apa pun secara langsung', anyB: 'Tautan ini tidak berisi penerbangan. FlightPath menampilkan semua pesawat di peta langsung.', open: 'Buka di FlightPath', get: 'Belum punya? Gratis.', getDesk: 'Pasang FlightPath di ponselmu untuk mengikuti penerbangan ini:', privacyLine: 'Halaman ini tidak memuat data penerbangan dan tidak menyimpan apa pun tentangmu.', privacy: 'Kebijakan privasi', support: 'Bantuan', on: 'Penerbangan', follow: 'Ikuti {c} di FlightPath'}
+  es: {anyT: 'Sigue cualquier vuelo en directo', anyB: 'Este enlace no tiene vuelo. FlightPath muestra todos los aviones en un mapa en vivo.', open: 'Abrir en FlightPath', get: '¿Aún no la tienes? Es gratis.', getDesk: 'Instala FlightPath en tu teléfono para seguir este vuelo:', privacy: 'Política de privacidad', support: 'Soporte', on: 'Vuelo del', follow: 'Sigue {c} en FlightPath', air: "En el aire", notAir: "No está en el aire ahora", gone: "Ya no está en el aire", done: "Este vuelo ya terminó", alt: "Altitud", spd: "Velocidad", togo: "Falta", updated: "Actualizado hace {n} s", offline: "No se pudo actualizar. Reintentando…", wait: "El avión aparecerá aquí cuando esté volando. Deja esta página abierta.", goneB: "Los horarios y la cinta de equipaje están en la app.", tell: "Avísame cuando despegue", tellSub: "Abre FlightPath, o la tienda si aún no la tienes", getApp: "Obtener la app", own: "Sigue tu próximo vuelo, gratis", privacyLine: "Esta página pregunta a nuestro servidor dónde está el vuelo. No usa cookies."},
+  fr: {anyT: 'Suivez n’importe quel vol en direct', anyB: 'Aucun vol dans ce lien. FlightPath montre tous les avions sur une carte en direct.', open: 'Ouvrir dans FlightPath', get: 'Pas encore l’app ? Elle est gratuite.', getDesk: 'Installez FlightPath sur votre téléphone pour suivre ce vol :', privacy: 'Confidentialité', support: 'Assistance', on: 'Vol du', follow: 'Suivez {c} sur FlightPath', air: "En vol", notAir: "Pas en vol pour le moment", gone: "N’est plus en vol", done: "Ce vol est terminé", alt: "Altitude", spd: "Vitesse", togo: "Reste", updated: "Mis à jour il y a {n} s", offline: "Mise à jour impossible. Nouvel essai…", wait: "L’avion apparaîtra ici dès qu’il volera. Gardez cette page ouverte.", goneB: "Les horaires et le tapis bagages sont dans l’app.", tell: "Me prévenir au décollage", tellSub: "Ouvre FlightPath, ou la boutique si vous ne l’avez pas", getApp: "Obtenir l’app", own: "Suivez votre prochain vol, gratuitement", privacyLine: "Cette page demande à notre serveur où se trouve le vol. Elle n’utilise pas de cookies."},
+  pt: {anyT: 'Acompanhe qualquer voo ao vivo', anyB: 'Este link não tem voo. O FlightPath mostra todos os aviões num mapa ao vivo.', open: 'Abrir no FlightPath', get: 'Ainda não tem? É grátis.', getDesk: 'Instale o FlightPath no celular para acompanhar este voo:', privacy: 'Política de privacidade', support: 'Suporte', on: 'Voo em', follow: 'Acompanhe {c} no FlightPath', air: "No ar", notAir: "Não está no ar agora", gone: "Não está mais no ar", done: "Este voo já terminou", alt: "Altitude", spd: "Velocidade", togo: "Faltam", updated: "Atualizado há {n} s", offline: "Não foi possível atualizar. Tentando de novo…", wait: "O avião aparece aqui quando estiver voando. Deixe esta página aberta.", goneB: "Os horários e a esteira de bagagem estão no app.", tell: "Avise quando decolar", tellSub: "Abre o FlightPath, ou a loja se você ainda não tem", getApp: "Baixar o app", own: "Acompanhe seu próximo voo, grátis", privacyLine: "Esta página pergunta ao nosso servidor onde o voo está. Não usa cookies."},
+  de: {anyT: 'Jeden Flug live verfolgen', anyB: 'Dieser Link enthält keinen Flug. FlightPath zeigt jedes Flugzeug auf einer Live-Karte.', open: 'In FlightPath öffnen', get: 'Noch nicht installiert? Die App ist kostenlos.', getDesk: 'Hol dir FlightPath aufs Handy, um diesen Flug zu verfolgen:', privacy: 'Datenschutz', support: 'Support', on: 'Flug am', follow: '{c} in FlightPath verfolgen', air: "In der Luft", notAir: "Gerade nicht in der Luft", gone: "Nicht mehr in der Luft", done: "Dieser Flug ist beendet", alt: "Höhe", spd: "Tempo", togo: "Noch", updated: "Vor {n} s aktualisiert", offline: "Aktualisierung nicht möglich. Neuer Versuch…", wait: "Das Flugzeug erscheint hier, sobald es fliegt. Lass diese Seite offen.", goneB: "Zeiten und Gepäckband findest du in der App.", tell: "Beim Abflug benachrichtigen", tellSub: "Öffnet FlightPath oder den Store, falls du die App noch nicht hast", getApp: "App laden", own: "Verfolge deinen nächsten Flug, kostenlos", privacyLine: "Diese Seite fragt unseren Server, wo der Flug ist. Sie setzt keine Cookies."},
+  ja: {anyT: 'どの便もライブで追跡', anyB: 'このリンクには便が含まれていません。FlightPath は空のすべての飛行機をライブ地図に表示します。', open: 'FlightPath で開く', get: 'まだお持ちでない方は無料でどうぞ。', getDesk: 'この便を追うにはスマートフォンに FlightPath を入れてください：', privacy: 'プライバシーポリシー', support: 'サポート', on: '運航日', follow: 'FlightPath で {c} をフォロー', air: "飛行中", notAir: "現在は飛行していません", gone: "飛行を終えました", done: "この便は終了しました", alt: "高度", spd: "速度", togo: "残り", updated: "{n} 秒前に更新", offline: "更新できません。再試行しています…", wait: "離陸するとここに飛行機が表示されます。このページを開いたままにしてください。", goneB: "時刻や手荷物受取所はアプリで確認できます。", tell: "離陸したら通知を受け取る", tellSub: "FlightPath を開きます（未インストールの場合はストアへ）", getApp: "アプリを入手", own: "次の便も無料で追跡できます", privacyLine: "このページは便の位置を当社サーバーに問い合わせます。Cookie は使用しません。"},
+  zh: {anyT: '实时跟踪任意航班', anyB: '此链接不包含航班。FlightPath 在实时地图上显示空中的每一架飞机。', open: '在 FlightPath 中打开', get: '还没有安装？免费下载。', getDesk: '在手机上安装 FlightPath 即可跟踪此航班：', privacy: '隐私政策', support: '支持', on: '航班日期', follow: '在 FlightPath 上关注 {c}', air: "飞行中", notAir: "目前不在空中", gone: "已不在空中", done: "该航班已结束", alt: "高度", spd: "速度", togo: "剩余", updated: "{n} 秒前更新", offline: "无法更新，正在重试…", wait: "飞机起飞后会显示在这里。请保持此页面打开。", goneB: "时刻和行李转盘信息请在应用中查看。", tell: "起飞时通知我", tellSub: "打开 FlightPath；如未安装则前往应用商店", getApp: "获取应用", own: "免费跟踪你的下一个航班", privacyLine: "此页面向我们的服务器查询航班位置，不使用 Cookie。"},
+  id: {anyT: 'Lacak penerbangan apa pun secara langsung', anyB: 'Tautan ini tidak berisi penerbangan. FlightPath menampilkan semua pesawat di peta langsung.', open: 'Buka di FlightPath', get: 'Belum punya? Gratis.', getDesk: 'Pasang FlightPath di ponselmu untuk mengikuti penerbangan ini:', privacy: 'Kebijakan privasi', support: 'Bantuan', on: 'Penerbangan', follow: 'Ikuti {c} di FlightPath', air: "Sedang terbang", notAir: "Saat ini tidak terbang", gone: "Sudah tidak terbang", done: "Penerbangan ini sudah selesai", alt: "Ketinggian", spd: "Kecepatan", togo: "Tersisa", updated: "Diperbarui {n} dtk lalu", offline: "Gagal memperbarui. Mencoba lagi…", wait: "Pesawat akan muncul di sini saat terbang. Biarkan halaman ini terbuka.", goneB: "Jadwal dan ban bagasi ada di aplikasi.", tell: "Beri tahu saat lepas landas", tellSub: "Membuka FlightPath, atau toko aplikasi jika belum punya", getApp: "Dapatkan aplikasi", own: "Lacak penerbanganmu berikutnya, gratis", privacyLine: "Halaman ini menanyakan posisi penerbangan ke server kami. Tanpa cookie."}
 };
 var L = T[(navigator.language || 'en').slice(0, 2).toLowerCase()];
 if (L) {
@@ -61,37 +85,167 @@ if (L) {
   document.querySelectorAll('[data-t]').forEach(function (e) { if (L[e.dataset.t]) e.textContent = L[e.dataset.t]; });
 }
 function t(k, en) { return L && L[k] ? L[k] : en; }
+function $(id) { return document.getElementById(id); }
+function show(id, on) { $(id).hidden = !on; }
+
+var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8091' : 'https://flightpath-backend-production.up.railway.app';
+var RAD = Math.PI / 180, POLL = 20000;
+var land = [], from = null, to = null, plane = null, fixAt = 0, seen = false, failed = false, over = false, timer = 0;
+
+// --- geometry ---
+function dist(a, b) { // km
+  var s = Math.sin((b.lat - a.lat) * RAD / 2), q = Math.sin((b.lng - a.lng) * RAD / 2);
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(s * s + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * q * q)));
+}
+function arc(a, b) { // great circle, longitudes unwrapped so the 180° line is no jump
+  var D = dist(a, b) / 6371, out = [], prev = a.lng;
+  if (D < 1e-6) return [a, b];
+  for (var i = 0; i <= 64; i++) {
+    var f = i / 64, A = Math.sin((1 - f) * D) / Math.sin(D), B = Math.sin(f * D) / Math.sin(D),
+      x = A * Math.cos(a.lat * RAD) * Math.cos(a.lng * RAD) + B * Math.cos(b.lat * RAD) * Math.cos(b.lng * RAD),
+      y = A * Math.cos(a.lat * RAD) * Math.sin(a.lng * RAD) + B * Math.cos(b.lat * RAD) * Math.sin(b.lng * RAD),
+      z = A * Math.sin(a.lat * RAD) + B * Math.sin(b.lat * RAD), g = near(Math.atan2(y, x) / RAD, prev);
+    out.push({lat: Math.atan2(z, Math.sqrt(x * x + y * y)) / RAD, lng: g}); prev = g;
+  }
+  return out;
+}
+function near(lng, ref) { while (lng - ref > 180) lng -= 360; while (lng - ref < -180) lng += 360; return lng; }
+function merc(lat) { return Math.log(Math.tan(Math.PI / 4 + Math.max(-83, Math.min(83, lat)) * RAD / 2)) / RAD; }
+// Where the plane is now: its last fix carried on along its heading (3 min at most).
+function now() {
+  var km = plane.kt * 1.852 / 3600 * Math.min(180, (Date.now() - fixAt) / 1000);
+  return {lat: plane.lat + km / 111.2 * Math.cos(plane.hdg * RAD),
+    lng: plane.lng + km / 111.2 * Math.sin(plane.hdg * RAD) / Math.max(.05, Math.cos(plane.lat * RAD))};
+}
+
+// --- map ---
+function draw() {
+  var cv = $('cv'), w = cv.clientWidth, h = cv.clientHeight, r = Math.min(3, devicePixelRatio || 1), g = cv.getContext('2d');
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  var css = getComputedStyle(document.documentElement), col = function (n) { return css.getPropertyValue(n).trim(); };
+  g.setTransform(r, 0, 0, r, 0, 0);
+  g.fillStyle = col('--sea'); g.fillRect(0, 0, w, h);
+  var p = plane && now(), a = [], b = [];
+  if (p) { if (from) a = arc(from, p); if (to) b = arc(a.length ? a[a.length - 1] : p, to); }
+  else if (from && to) b = arc(from, to);
+  var pts = a.concat(b); if (!pts.length) pts = p ? [p] : [{lat: 55, lng: -20}, {lat: 0, lng: 60}]; // no flight: Europe and around
+  var xs = pts.map(function (q) { return q.lng; }), ys = pts.map(function (q) { return merc(q.lat); });
+  var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+  // Free area: right of the panel on a wide screen, under the header and above the sheet's corners on a phone.
+  var wide = innerWidth >= 800, L0 = wide ? 428 : 0, T0 = wide ? 0 : 60, B0 = wide ? 0 : 28, fw = w - L0, fh = h - T0 - B0;
+  var k = Math.min((fw - 110) / Math.max(4, x1 - x0), (fh - 100) / Math.max(4, y1 - y0), 60);
+  var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, X = function (lng) { return L0 + fw / 2 + (lng - cx) * k; }, Y = function (lat) { return T0 + fh / 2 - (merc(lat) - cy) * k; };
+  g.fillStyle = col('--land'); g.beginPath();
+  var mid = Math.round(cx / 360) * 360;
+  for (var o = mid - 360; o <= mid + 360; o += 360) {
+    if (X(o + 180) < 0 || X(o - 180) > w) continue;
+    land.forEach(function (ring) {
+      for (var i = 0; i < ring.length; i += 2) g[i ? 'lineTo' : 'moveTo'](X(ring[i] / 10 + o), Y(ring[i + 1] / 10));
+      g.closePath();
+    });
+  }
+  g.fill('evenodd');
+  var line = function (ps, dash) {
+    if (ps.length < 2) return;
+    g.beginPath(); ps.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](X(q.lng), Y(q.lat)); });
+    g.setLineDash(dash); g.stroke(); g.setLineDash([]);
+  };
+  g.strokeStyle = col('--pri'); g.lineCap = 'round'; g.lineWidth = 3; line(b, [1, 8]); g.lineWidth = 4; line(a, []);
+  var dot = function (q, code) {
+    var x = X(q.lng), y = Y(q.lat);
+    g.beginPath(); g.arc(x, y, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.stroke();
+    g.font = '700 13px -apple-system,system-ui,sans-serif'; g.textAlign = 'center';
+    g.fillStyle = col('--sheet'); g.beginPath(); (g.roundRect || g.rect).call(g, x - 22, y + 11, 44, 22, 11); g.fill();
+    g.fillStyle = col('--ink'); g.fillText(code, x, y + 27);
+  };
+  if (from || to) { if (from) dot(pts[0], from.code); if (to) dot(pts[pts.length - 1], to.code); }
+  if (p) {
+    var q = a.length ? a[a.length - 1] : p;
+    g.save(); g.translate(X(q.lng), Y(q.lat)); g.rotate(plane.hdg * RAD); g.scale(1.8, 1.8); g.translate(-12, -12);
+    var pa = new Path2D('M12 2c.8 0 1.4 1.2 1.4 3v4.2l7.6 4.6v2l-7.6-2.3v4.4l2.3 1.7v1.6L12 20.2l-3.7 1v-1.6l2.3-1.7v-4.4L3 15.8v-2l7.6-4.6V5c0-1.8.6-3 1.4-3z');
+    g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke(pa); g.fillStyle = col('--pri'); g.fill(pa); g.restore();
+  }
+}
+
+// --- text ---
+function num(n) { return Math.round(n).toLocaleString(navigator.language || undefined); }
+function text() {
+  var s = $('state');
+  s.className = plane ? 'air' : '';
+  s.textContent = plane ? t('air', 'In the air') : over ? t('done', 'This flight has finished') : seen ? t('gone', 'No longer in the air') : t('notAir', 'Not in the air right now');
+  show('stats', plane); show('bar', from && to); show('ends', from || to || $('from').textContent);
+  if (from) { $('from').textContent = from.code; $('fromCity').textContent = from.city; }
+  if (to) { $('to').textContent = to.code; $('toCity').textContent = to.city; }
+  var done = seen || over ? 100 : 0;
+  if (plane) {
+    var p = now(), left = to ? dist(p, to) : 0, gone = from ? dist(from, p) : 0;
+    done = left + gone ? 100 * gone / (left + gone) : 0;
+    $('alt').textContent = num(plane.ft) + ' ft'; $('spd').textContent = num(plane.kt) + ' kt';
+    // Distance at today's speed plus 10 min for the approach: an estimate, so "~".
+    var m = Math.round((left / (plane.kt * 1.852) * 60 + (left > 60 ? 10 : 0)) / 5) * 5;
+    $('togo').textContent = to && plane.kt > 100 ? '~' + (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60 || m < 60 ? Math.max(5, m % 60) + ' min' : '') : '—';
+  }
+  $('fill').style.width = done + '%';
+  show('note', !plane);
+  $('note').textContent = seen || over ? t('goneB', 'Times and the baggage belt are in the app.') : t('wait', 'The plane shows up here once it’s flying. Keep this page open.');
+  var ask = !plane && !seen && !over;
+  $('open').textContent = ask ? t('tell', 'Tell me when it takes off') : t('open', 'Open in FlightPath');
+  $('foot').textContent = failed ? t('offline', 'Couldn’t update. Trying again…')
+    : plane ? t('updated', 'Updated {n} s ago').replace('{n}', Math.max(0, Math.round((Date.now() - fixAt) / 1000)))
+    : ask && /Android/i.test(navigator.userAgent) ? t('tellSub', 'Opens FlightPath, or the store if you don’t have it') : t('own', 'Track your own next flight, free');
+}
+
+// --- data ---
+function place(p) { return p && {code: p.code, city: p.city, lat: p.latitude, lng: p.longitude}; }
+function poll(f, r) {
+  clearTimeout(timer);
+  if (document.hidden || over) return;
+  fetch(API + '/share/' + f + (r ? '?r=' + r : '')).then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (j) {
+    failed = false;
+    from = place(j.from) || from; to = place(j.to) || to;
+    if (j.flight) {
+      var q = j.flight.last_position;
+      plane = {lat: q.latitude, lng: q.longitude, hdg: q.heading, kt: q.groundspeed, ft: q.altitude * 100};
+      fixAt = Math.min(Date.now(), Date.parse(q.timestamp) || Date.now()); seen = true;
+      if (j.flight.operator_name) $('airline').textContent = j.flight.operator_name;
+    } else plane = null;
+  }).catch(function () { failed = true; }).then(function () { text(); draw(); timer = setTimeout(poll, POLL, f, r); });
+}
+
 (function () {
-  var q = new URLSearchParams(location.search);
-  var f = (q.get('f') || '').toUpperCase();
-  if (!/^[A-Z0-9]{2,8}$/.test(f)) { document.getElementById('none').hidden = false; return; }
-  function $(id) { return document.getElementById(id); }
+  var q = new URLSearchParams(location.search), f = (q.get('f') || '').toUpperCase(), ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), droid = /Android/i.test(ua);
+  var play = 'https://play.google.com/store/apps/details?id=app.flightpath.mobile', apple = 'https://apps.apple.com/app/id6797077190';
+  if (ios) $('getTop').href = apple; else if (droid) $('getTop').href = play;
+  show('stores', !droid); if (ios) $('stores').lastElementChild.hidden = true; // iPhone links have no store fallback
+  fetch('land.json').then(function (x) { return x.json(); }).then(function (j) { land = j; draw(); }).catch(function () {});
+  addEventListener('resize', draw);
+  if (!/^[A-Z0-9]{2,8}$/.test(f)) { show('none', true); draw(); return; }
   var c = (q.get('c') || '').toUpperCase();
   c = /^[A-Z0-9]{2,8}$/.test(c) ? c.replace(/^([A-Z0-9]{2})(\d+[A-Z]?)$/, '$1 $2') : f;
-  $('code').textContent = c;
-  $('airline').textContent = (q.get('a') || '').slice(0, 60);
+  $('code').textContent = c; $('airline').textContent = (q.get('a') || '').slice(0, 60); show('head', true);
+  document.title = t('follow', 'Follow {c} on FlightPath').replace('{c}', c);
+  $('cv').setAttribute('aria-label', c);
   var r = /^([A-Z0-9]{3,4})-([A-Z0-9]{3,4})$/.exec((q.get('r') || '').toUpperCase());
-  if (r) { $('from').textContent = r[1]; $('to').textContent = r[2]; $('route').hidden = false; }
+  if (r) { $('from').textContent = r[1]; $('to').textContent = r[2]; }
   var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(q.get('d') || '');
   if (d) {
     var dt = new Date(Date.UTC(+d[1], +d[2] - 1, +d[3]));
-    if (!isNaN(dt)) { $('date').textContent = t('on', 'Flight on') + ' ' + dt.toLocaleDateString(navigator.language || undefined, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); $('date').hidden = false; }
+    if (!isNaN(dt)) {
+      $('date').textContent = t('on', 'Flight on') + ' ' + dt.toLocaleDateString(navigator.language || undefined, {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}); show('date', true);
+      // The same number flies again another day: two days on, that's not this flight.
+      over = Date.now() - dt > 2.5 * 864e5;
+    }
   }
-  $('flight').hidden = false;
-  document.title = t('follow', 'Follow {c} on FlightPath').replace('{c}', c);
-  // Open button: the app's own scheme (same link the home-screen widgets use).
-  // Android: an intent URL that falls back to Google Play. Desktop: none.
-  var ua = navigator.userAgent, path = 'app/flight/' + f + '?w=share', open = $('open');
-  var play = 'https://play.google.com/store/apps/details?id=app.flightpath.mobile';
-  if (/Android/i.test(ua)) {
-    open.href = 'intent://' + path + '#Intent;scheme=flightpath;package=app.flightpath.mobile;S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
-    open.hidden = false;
-  } else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
-    open.href = 'flightpath://' + path;
-    open.hidden = false;
-  } else {
-    $('get').textContent = t('getDesk', 'Get FlightPath on your phone to follow this flight:');
-  }
+  // Open button: the app's own scheme (as the home-screen widgets). Android:
+  // an intent that falls back to Google Play. Desktop: the store buttons.
+  var path = 'app/flight/' + f + '?w=share';
+  if (droid) $('open').href = 'intent://' + path + '#Intent;scheme=flightpath;package=app.flightpath.mobile;S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+  else if (ios) $('open').href = 'flightpath://' + path;
+  show('open', ios || droid);
+  text(); draw(); poll(f, r && r[1] + '-' + r[2]);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(f, r && r[1] + '-' + r[2]); });
+  setInterval(function () { if (plane && !document.hidden) { text(); draw(); } }, 1000);
 })();
 </script>
 </body></html>
