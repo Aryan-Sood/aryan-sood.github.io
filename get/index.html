@@ -47,9 +47,20 @@ small{color:#9FB2CC;font-size:14px}
   mine.textContent = 'Get FlightPath, free';
   other.className = 'b second';
   mine.parentNode.insertBefore(mine, other);
-  // Once: coming back from the store shows the button instead of leaving again.
-  try { if (sessionStorage.getItem('went')) return; sessionStorage.setItem('went', '1'); } catch (e) {}
-  setTimeout(function () { location.href = mine.href; }, 350);
+  // Browsers inside apps (Instagram, Facebook, TikTok…) often keep an App Store link to
+  // themselves; itms-apps: hands it to the App Store app. Safari has "Safari/" in its name.
+  var inApp = apple && !/Safari\//.test(ua);
+  var store = inApp ? ios.href.replace('https:', 'itms-apps:') : mine.href;
+  if (inApp) ios.addEventListener('click', function (e) {
+    e.preventDefault();
+    location.href = store;
+    // Still here: that browser doesn't know itms-apps, so the web link after all.
+    setTimeout(function () { if (!document.hidden) location.href = ios.href; }, 2000);
+  });
+  // Coming back from the store shows the button instead of leaving again.
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (nav && nav.type === 'back_forward') return;
+  location.href = store;
 })();
 </script>
 </body>
