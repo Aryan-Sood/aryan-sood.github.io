@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get FlightPath - free flight tracker</title>
+<meta name="description" content="See every plane flying above you, live. Free on iPhone and Android.">
+<meta property="og:title" content="Get FlightPath, free">
+<meta property="og:description" content="See every plane flying above you, live. Free on iPhone and Android.">
+<meta property="og:image" content="https://aryan-sood.github.io/img/03-sky.webp">
+<link rel="icon" href="../icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:32px 24px;color:#fff;background:radial-gradient(110% 70% at 50% 25%,#1E4E9A 0%,#12305E 40%,#0B1420 85%) #0B1420;font:400 17px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-align:center}
+main{width:100%;max-width:380px}
+img{width:112px;height:112px;border-radius:26px;box-shadow:0 12px 44px rgba(77,142,247,.55)}
+h1{font-size:36px;line-height:1.1;letter-spacing:-.02em;margin:24px 0 8px}
+p{margin:0;color:#C9D7EA}
+nav{display:flex;flex-direction:column;gap:12px;margin:32px 0 20px}
+a.b{display:block;padding:17px 20px;border-radius:16px;font-weight:700;font-size:19px;text-decoration:none;background:#fff;color:#0F1B2D}
+a.b.second{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);font-weight:600;font-size:16px;padding:14px 20px}
+a.b:focus-visible{outline:3px solid #9FC2FF;outline-offset:3px}
+small{color:#9FB2CC;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<img src="../icon.png" alt="">
+<h1>FlightPath</h1>
+<p>See what's flying over you.</p>
+<nav>
+<a class="b" id="ios" href="https://apps.apple.com/app/id6797077190">Get it on the App Store</a>
+<a class="b" id="play" href="https://play.google.com/store/apps/details?id=app.flightpath.mobile">Get it on Google Play</a>
+</nav>
+<small>Free. No sign-up.</small>
+</main>
+<script>
+// One link for every bio and post: opens this phone's store. ?s=ig|reddit|tiktok|yt… is
+// passed on to Google Play (Play Console → Acquisition); nothing is stored here.
+(function () {
+  var ua = navigator.userAgent, ios = document.getElementById('ios'), play = document.getElementById('play');
+  var from = (new URLSearchParams(location.search).get('s') || 'link').replace(/[^a-z0-9_-]/gi, '').slice(0, 20) || 'link';
+  play.href += '&referrer=' + encodeURIComponent('utm_source=' + from + '&utm_medium=social');
+  var android = /Android/i.test(ua), apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (!android && !apple) return; // a computer: both buttons
+  var mine = android ? play : ios, other = android ? ios : play;
+  mine.textContent = 'Get FlightPath, free';
+  other.className = 'b second';
+  mine.parentNode.insertBefore(mine, other);
+  // Once: coming back from the store shows the button instead of leaving again.
+  try { if (sessionStorage.getItem('went')) return; sessionStorage.setItem('went', '1'); } catch (e) {}
+  setTimeout(function () { location.href = mine.href; }, 350);
+})();
+</script>
+</body>
+</html>
