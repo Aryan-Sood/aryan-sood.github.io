@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="../icon.png">
+<title>FlightPath</title>
+<style>
+/* "Place in your room" of the Android app, in Chrome (WebXR). Google's Scene
+   Viewer closes itself at once: Google turned it off in Oct 2026 for a security
+   fix, no date for its return (github.com/google/model-viewer/issues/5210).
+   Link: m = <ICAO>_<livery>, t = the plane, b = the button, e = the error,
+   the last three in the app's language. Models are 1:100, wheels at y = 0. */
+:root{--bg:#F5F8FC;--ink:#0F1B2D;--ink3:#5F6E83;--pri:#1A66E0;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0E0F11;--ink:#F1F3F5;--ink3:#9AA1AB;--pri:#4D8EF7;--on:#08111F}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.4 system-ui,Roboto,sans-serif;display:flex;flex-direction:column}
+h1{margin:0;padding:20px 20px 0;font-size:24px;line-height:30px;text-align:center}
+model-viewer{flex:1;width:100%;min-height:0;--poster-color:transparent}
+#go{position:absolute;left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));height:56px;border:0;border-radius:28px;background:var(--pri);color:var(--on);font:600 17px system-ui,Roboto,sans-serif}
+#no{padding:0 20px calc(32px + env(safe-area-inset-bottom));margin:0;text-align:center;color:var(--ink3)}
+</style></head><body>
+<h1 id="t"></h1>
+<model-viewer id="v" ar ar-modes="webxr" ar-scale="auto" ar-placement="floor" camera-controls auto-rotate shadow-intensity="1" camera-orbit="35deg 72deg auto" interaction-prompt="none"><button id="go" slot="ar-button"></button></model-viewer>
+<p id="no" hidden></p>
+<script>
+const q=new URLSearchParams(location.search),$=id=>document.getElementById(id),v=$('v'),m=q.get('m')||''
+$('t').textContent=q.get('t')||'FlightPath'
+$('go').textContent=q.get('b')||'Place in your room'
+$('no').textContent=q.get('e')||'Couldn’t open AR'
+const fail=()=>{$('no').hidden=false}
+if(/^[A-Z0-9]{2,4}_[A-Za-z0-9]{2,10}$/.test(m)){v.alt=$('t').textContent;v.src='https://flightpath-backend-production.up.railway.app/models/ar/'+m+'.glb'}else fail()
+v.addEventListener('error',fail)
+v.addEventListener('ar-status',e=>{if(e.detail.status==='failed')fail()})
+v.addEventListener('load',()=>{if(!v.canActivateAR)fail()})
+</script>
+<script type="module" src="model-viewer.min.js"></script>
+</body></html>
