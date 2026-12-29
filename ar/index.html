@@ -17,7 +17,7 @@ model-viewer{flex:1;width:100%;min-height:0;--poster-color:transparent}
 #no{padding:0 20px calc(32px + env(safe-area-inset-bottom));margin:0;text-align:center;color:var(--ink3)}
 </style></head><body>
 <h1 id="t"></h1>
-<model-viewer id="v" ar ar-modes="webxr" ar-scale="auto" ar-placement="floor" camera-controls auto-rotate shadow-intensity="1" camera-orbit="35deg 72deg auto" interaction-prompt="none"><button id="go" slot="ar-button"></button></model-viewer>
+<model-viewer id="v" ar ar-modes="webxr" ar-scale="auto" ar-placement="floor" camera-controls auto-rotate shadow-intensity="1" camera-orbit="35deg 72deg 130%" interaction-prompt="none"><button id="go" slot="ar-button"></button></model-viewer>
 <p id="no" hidden></p>
 <script>
 const q=new URLSearchParams(location.search),$=id=>document.getElementById(id),v=$('v'),m=q.get('m')||''
